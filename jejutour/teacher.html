@@ -131,7 +131,7 @@ body.present #right h2{font-size:clamp(18px, 1.6vw, 30px);}
 </div>
 
 <div id="show" class="overlay planPop"><div class="card" id="showCard"></div></div>
-<div id="resetBox" class="overlay"><div class="card"><h1>↺ 초기화할까요?</h1><p id="resetTxt">학생들이 보낸 기록이 모두 지워지고 되돌릴 수 없어요.</p>
+<div id="resetBox" class="overlay"><div class="card"><h1 id="resetTitle">↺ 초기화할까요?</h1><p id="resetTxt">학생들이 보낸 기록이 모두 지워지고 되돌릴 수 없어요.</p>
   <div id="resetMsg"></div><button class="primary" id="resetGo" style="background:#e0533d">지우기</button> <button class="ghost" id="resetNo">취소</button></div></div>
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
@@ -365,7 +365,7 @@ function setupClass(){
   sel.innerHTML = CLASS_LIST.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
   sel.value = CLS.id;
   const apply = () => { document.title = `선생님 화면 · ${CLS.name} - 제주 헤리티지 택시`;
-    $('resetTxt').textContent = `${CLS.name} 학생들이 보낸 기록이 모두 지워지고 되돌릴 수 없어요. (다른 반 기록은 그대로예요)`; };
+  };
   apply();
   sel.onchange = () => {
     CLS = classOf(sel.value) || CLASS_LIST[0]; N = CLS.size; loadSeq++;
@@ -398,7 +398,11 @@ $('bgImg').onload = $('bgImg').onerror = () => {
   else { load(); setInterval(load, 5000); }
   $('bInit').onclick = () => {
     $('resetMsg').textContent = '';
-    $('resetTxt').textContent = DEMO || LOCAL ? '화면에 보이는 기록을 모두 지워요.' : '학생들이 보낸 기록이 모두 지워지고 되돌릴 수 없어요.';
+    const n = Object.keys(DATA).length;
+    $('resetTitle').innerHTML = `↺ <span style="color:#d23c28">${esc(CLS.name)}</span> 기록을 지울까요?`;
+    $('resetTxt').innerHTML = DEMO || LOCAL ? `화면에 보이는 <b>${esc(CLS.name)}</b> 기록을 모두 지워요.`
+      : `<b>${esc(CLS.name)}</b> 학생들이 보낸 기록 <b>${n}개</b>가 모두 지워지고 되돌릴 수 없어요.<br><small>다른 반 기록은 그대로 남아요.</small>`;
+    $('resetGo').textContent = `${CLS.name} 지우기`;
     $('resetBox').classList.add('show');
   };
   $('resetGo').onclick = DEMO || LOCAL ? demoClear : clearAll;
