@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>제주 헤리티지 자율주행 택시</title>
-<script src="config.js?v=20261117x"></script>
-<script src="heritage.js?v=20261117x"></script>
+<script src="config.js?v=20261201a"></script>
+<script src="heritage.js?v=20261201a"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="common.css?v=20261117x">
-<link rel="stylesheet" href="planner.css?v=20261117x">
+<link rel="stylesheet" href="common.css?v=20261201a">
+<link rel="stylesheet" href="planner.css?v=20261201a">
 </head>
 <body data-step="0" class="resizable">
 <div id="app">
@@ -74,8 +74,13 @@
 <div id="start" class="overlay show">
   <div class="card">
     <h1>제주 헤리티지 자율주행 택시</h1>
-    <p class="pickSub">선생님이 알려 준 내 번호를 눌러요</p>
+    <div id="clsStep">
+      <p class="pickSub"><b>①</b> 우리 반을 골라요</p>
+      <div id="clsGrid"></div>
+    </div>
+    <p class="pickSub" id="numSub"><b>②</b> 선생님이 알려 준 내 번호를 눌러요</p>
     <div id="numGrid"></div>
+    <p class="pickMe" id="pickMe"></p>
     <button class="primary" id="btnStart" disabled>시작하기</button>
   </div>
 </div>
@@ -89,7 +94,7 @@
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
 
-<script src="common.js?v=20261117x"></script>
-<script src="planner.js?v=20261117x"></script>
+<script src="common.js?v=20261201a"></script>
+<script src="planner.js?v=20261201a"></script>
 </body>
 </html>

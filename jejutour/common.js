@@ -4,6 +4,16 @@
    ===================================================================== */
 const $ = id => document.getElementById(id);
 
+/* ===== 반 목록 (config.js 의 CLASSES) ===== */
+const CLASS_LIST = (Array.isArray(window.CLASSES) && window.CLASSES.length ? window.CLASSES : [{ id:'c1', name:'우리 반' }])
+  .map(c => ({ id:String(c.id), name:String(c.name || c.id), size:+c.size || window.CLASS_SIZE || 30 }));
+const classOf = id => CLASS_LIST.find(c => c.id === id) || null;
+/* 주소 끝 ?반=c2 (또는 ?class=c2) — 반 id 또는 반 이름 둘 다 받아요 */
+function urlClass(){
+  const q = new URLSearchParams(location.search), v = (q.get('반') || q.get('class') || '').trim();
+  return v ? (classOf(v) || CLASS_LIST.find(c => c.name === v) || null) : null;
+}
+
 /* ===== 바다 미션에서 가져온 그림(SVG) ===== */
 const ICON_SVG = `<svg class="ico" viewBox="0 0 34 24" aria-hidden="true">
   <path d="M17 0.5 L19.6 4 H14.4 Z M17 23.5 L19.6 20 H14.4 Z" fill="#1c1c1c"/>

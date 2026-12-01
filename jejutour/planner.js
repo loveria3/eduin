@@ -7,7 +7,7 @@ function updateCellVar(){ board.style.setProperty('--cell', board.clientWidth * 
 const SERVER = (window.SERVER_URL || '').trim();
 
 /* ---------- 상태 ---------- */
-let me = { no:null, name:'' };
+let me = { cls:null, no:null, name:'' };
 let theme = null, course = [], prog = [], pickSlot = null;
 let st, running = false, stopFlag = false;
 let last = { stamps:[], crashes:0 };              // 마지막 실행 결과
@@ -534,7 +534,8 @@ function bindFields(px, after){
     $(px + 'Av').querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c.dataset.v === extra.av)); save(); after && after();
   });
 }
-function planFile(){ return `${me.no}번_${$('courseName').value.trim() || THEMES[theme].name}_여행계획서`.replace(/[\\/:*?"<>|\s]+/g, '_'); }
+function clsName(){ const c = classOf(me.cls); return c ? c.name : ''; }
+function planFile(){ return `${clsName()}_${me.no}번_${$('courseName').value.trim() || THEMES[theme].name}_여행계획서`.replace(/[\\/:*?"<>|\s]+/g, '_'); }
 async function savePlan(){
   toast('이미지를 만드는 중…');
   try { await savePlanImage(myRec(), planFile()); toast('계획서 이미지를 저장했어요 · 패들렛에 올려요', 'ok'); }
@@ -547,7 +548,7 @@ function showPlan(){
 }
 async function saveSb3(){
   try {
-    const name = `${me.no}번_${$('courseName').value.trim() || THEMES[theme].name}`.replace(/[\\/:*?"<>|\s]+/g, '_');
+    const name = `${clsName()}_${me.no}번_${$('courseName').value.trim() || THEMES[theme].name}`.replace(/[\\/:*?"<>|\s]+/g, '_');
     await SB3.download(prog, name, $('bgImg'));
     toast('저장했어요 · 핑퐁 스크래치 → 파일 → 컴퓨터에서 불러오기', 'ok');
   } catch(e){ toast('저장하지 못했어요: ' + e.message, 'bad'); }
@@ -562,8 +563,8 @@ async function send(quiet){
   let ok = true;
   try {
     await fetch(SERVER, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain' },
-      body:JSON.stringify({ no:me.no, path:encodeRecord(rec), reached:last.stamps.length === course.length }) });
-    if (!quiet) toast(`${me.no}번 · 선생님께 보냈어요`, 'ok');
+      body:JSON.stringify({ cls:me.cls, no:me.no, path:encodeRecord(rec), reached:last.stamps.length === course.length }) });
+    if (!quiet) toast(`${clsName()} ${me.no}번 · 선생님께 보냈어요`, 'ok');
   } catch(e){ ok = false; if (!quiet) toast('보내지 못했어요. 인터넷을 확인해요', 'bad'); }
   setTimeout(() => sending = false, 1500);
   return ok;
@@ -576,19 +577,37 @@ function toast(msg, kind){
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = '', 3000);
 }
 
-/* ---------- 시작 화면 (번호 1~30 + 이름) ---------- */
+/* ---------- 시작 화면 (① 반 → ② 번호) ---------- */
 function setupStart(saved){
-  const n = window.CLASS_SIZE || 30;
-  $('numGrid').innerHTML = Array.from({ length:n }, (_, i) => `<button data-n="${i + 1}">${i + 1}</button>`).join('');
-  const pick = no => { me.no = no; $('numGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n === no)); $('btnStart').disabled = false; };
-  $('numGrid').querySelectorAll('button').forEach(b => b.onclick = () => pick(+b.dataset.n));
-  if (saved && saved.me && saved.me.no) pick(saved.me.no);
+  const fixed = urlClass();                                   // 주소에 ?반=c2 가 있으면 반 고르기 생략
+  const savedCls = saved && saved.me ? (saved.me.cls || 'c1') : null;   // 예전 저장(반 없음) = 첫 번째 반
+  const showMe = () => { const c = classOf(me.cls);
+    $('pickMe').textContent = c ? `${c.name}${me.no ? ' ' + me.no + '번' : ''}` : '';
+    $('btnStart').disabled = !(c && me.no); };
+  const drawNums = () => {
+    const c = classOf(me.cls), n = c ? c.size : (window.CLASS_SIZE || 30);
+    if (me.no > n) me.no = null;
+    $('numGrid').innerHTML = Array.from({ length:n }, (_, i) => `<button data-n="${i + 1}"${me.no === i + 1 ? ' class="on"' : ''}>${i + 1}</button>`).join('');
+    $('numGrid').classList.toggle('off', !c);
+    $('numGrid').querySelectorAll('button').forEach(b => b.onclick = () => pickNo(+b.dataset.n));
+    showMe(); };
+  const pickNo = no => { me.no = no; $('numGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n === no)); showMe(); };
+  const pickCls = id => { if (me.cls !== id) me.no = null; me.cls = id;
+    $('clsGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === id)); drawNums(); };
+  $('clsGrid').innerHTML = CLASS_LIST.map(c => `<button data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('');
+  $('clsGrid').querySelectorAll('button').forEach(b => b.onclick = () => pickCls(b.dataset.c));
+  if (fixed || CLASS_LIST.length === 1){ $('clsStep').hidden = true; $('numSub').innerHTML = '선생님이 알려 준 내 번호를 눌러요'; }
+  me.no = null;
+  const startCls = fixed ? fixed.id : CLASS_LIST.length === 1 ? CLASS_LIST[0].id : (classOf(savedCls) ? savedCls : null);
+  if (startCls){ pickCls(startCls); if (saved && saved.me && saved.me.no && savedCls === startCls) pickNo(saved.me.no); }
+  else drawNums();
   $('btnStart').onclick = () => {
+    if (!classOf(me.cls) || !me.no) return;
     Sound.unlock();
 
-    $('who').hidden = false; $('who').textContent = `${me.no}번 ✎`;
+    $('who').hidden = false; $('who').textContent = `${classOf(me.cls).name} ${me.no}번 ✎`;
     $('start').classList.remove('show');
-    const s = saved && saved.theme && saved.me && saved.me.no === me.no ? saved : null;
+    const s = saved && saved.theme && saved.me && saved.me.no === me.no && (saved.me.cls || 'c1') === me.cls ? saved : null;
     if (s){ theme = s.theme; course = s.course || []; prog = normProg(s.prog || []); last = s.last || last; best = s.best || 0; extra = Object.assign({ target:'친구', line:'', season:'', why:'', tip:'', style:[], av:'' }, s.extra || {});
       $('courseName').value = s.cn || ''; go(+s.step || 2); }
     else go(1);
@@ -661,7 +680,7 @@ async function finishWiz(){
   if (!SERVER){ toast('여행 플래너 미션 완료 · 수고했어요', 'ok'); return; }
   toast('선생님께 보내는 중…');
   const ok = await sendFinal();                                   // 끝내기 = 채운 계획까지 선생님께
-  toast(ok ? `여행 플래너 미션 완료 · ${me.no}번 계획을 선생님께 보냈어요` : '선생님께 보내지 못했어요 · 인터넷을 확인하고 끝내기를 다시 눌러요', ok ? 'ok' : 'bad');
+  toast(ok ? `여행 플래너 미션 완료 · ${clsName()} ${me.no}번 계획을 선생님께 보냈어요` : '선생님께 보내지 못했어요 · 인터넷을 확인하고 끝내기를 다시 눌러요', ok ? 'ok' : 'bad');
 }
 /* 보내기가 이미 진행 중이면 끝날 때까지 기다렸다가 최신 내용으로 다시 보냄 */
 async function sendFinal(){ for (let i = 0; i < 20 && sending; i++) await sleep(100); sending = false; return send(true); }
