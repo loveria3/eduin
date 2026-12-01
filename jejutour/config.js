@@ -18,7 +18,7 @@ var CLASSES = [
   { id: 'c1', name: '첫 번째 반', size: 30 },   // ※ c1 = 예전 기록('기록' 탭)을 그대로 이어 써요
   { id: 'c2', name: '두 번째 반', size: 30 },
   { id: 'c3', name: '세 번째 반', size: 30 },
-  { id: 'c4', name: '네 번째 반', size: 30 },
+  // { id: 'c4', name: '네 번째 반', size: 30 },   ← 네 번째 반이 필요하면 맨 앞 // 를 지우세요
 ];
 var CLASS_SIZE = 30;   // 반 목록에 size가 없을 때 쓰는 기본 인원
 

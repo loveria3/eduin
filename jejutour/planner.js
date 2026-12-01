@@ -594,6 +594,7 @@ function setupStart(saved){
   const pickNo = no => { me.no = no; $('numGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.n === no)); showMe(); };
   const pickCls = id => { if (me.cls !== id) me.no = null; me.cls = id;
     $('clsGrid').querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.c === id)); drawNums(); };
+  $('clsGrid').style.setProperty('--n', Math.min(CLASS_LIST.length, 4));   // 5반 이상이면 4개씩 줄바꿈
   $('clsGrid').innerHTML = CLASS_LIST.map(c => `<button data-c="${esc(c.id)}">${esc(c.name)}</button>`).join('');
   $('clsGrid').querySelectorAll('button').forEach(b => b.onclick = () => pickCls(b.dataset.c));
   if (fixed || CLASS_LIST.length === 1){ $('clsStep').hidden = true; $('numSub').innerHTML = '선생님이 알려 준 내 번호를 눌러요'; }
