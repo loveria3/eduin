@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제주 굿즈 디자이너 · 효돈중 3D펜 (수업용)</title>
+<style>
+@font-face{font-family:'SCD';font-weight:400;src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-4Regular.woff') format('woff');}
+@font-face{font-family:'SCD';font-weight:500;src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-5Medium.woff') format('woff');}
+@font-face{font-family:'SCD';font-weight:800;src:url('https://fastly.jsdelivr.net/gh/projectnoonnu/noonfonts_six@1.2/S-CoreDream-7ExtraBold.woff') format('woff');}
+:root{
+  --green:#1f6b47; --green2:#2f8a5c; --leaf:#8cc66d; --cream:#f3f8ea; --yellow:#f7d23e;
+  --orange:#f28a1a; --ink:#24382d; --muted:#5d7466;
+  --u:min(1vh,.56vw);           /* 화면 크기에 맞춰 늘고 줄어드는 단위 */
+  --pw:clamp(360px,37vw,calc(70*var(--u)));   /* 왼쪽 패널 너비 */
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--green);color:var(--ink);
+  font-family:'SCD','Pretendard','Malgun Gothic','Apple SD Gothic Neo',sans-serif;-webkit-user-select:none;user-select:none}
+#app{position:fixed;inset:0;display:flex;gap:calc(1.6*var(--u));padding:calc(2*var(--u))}
+
+/* ---------- 왼쪽 설명 패널 ---------- */
+#panel{flex:0 0 var(--pw);background:var(--cream);border-radius:calc(2.4*var(--u));padding:calc(4*var(--u)) calc(3*var(--u)) calc(3*var(--u));
+  display:flex;flex-direction:column;position:relative;overflow:hidden;box-shadow:0 1vh 3vh rgba(0,0,0,.18)}
+#panel::after{content:"";position:absolute;right:calc(-6*var(--u));top:calc(-6*var(--u));width:calc(18*var(--u));height:calc(18*var(--u));border-radius:50%;background:var(--yellow);opacity:.55}
+.badge{display:inline-block;background:var(--green);color:#fff;font-weight:500;font-size:calc(2.7*var(--u));
+  padding:calc(.7*var(--u)) calc(1.6*var(--u));border-radius:99px;position:relative;z-index:1;align-self:flex-start}
+.ttl{font-weight:800;color:var(--green);font-size:calc(7*var(--u));line-height:1.15;margin:calc(2*var(--u)) 0 0;position:relative;z-index:1;word-break:keep-all}
+.ttl .pen{display:inline-block;width:calc(6*var(--u));height:calc(6*var(--u));vertical-align:calc(-.5*var(--u));margin-left:calc(.4*var(--u))}
+.ttl.one{white-space:nowrap;font-size:calc(5.2*var(--u))}
+.ttl.one .pen{width:calc(4.6*var(--u));height:calc(4.6*var(--u))}
+.oneq{white-space:nowrap;font-size:calc(3.4*var(--u))}
+.card.mine{border:calc(.4*var(--u)) solid var(--orange)}
+.card.mine em{font-style:normal;font-size:.7em;background:var(--orange);color:#fff;border-radius:99px;padding:.1em .6em;margin-left:.3em;vertical-align:.15em}
+.uline{height:calc(.7*var(--u));width:38%;background:var(--leaf);border-radius:9px;margin:calc(1.6*var(--u)) 0 calc(2.4*var(--u))}
+.body{font-size:calc(3.9*var(--u));line-height:1.45;word-break:keep-all;flex:1;position:relative;z-index:1}
+.body b{color:var(--green)} .body .o{color:var(--orange)}
+.body p{margin:0 0 calc(1.4*var(--u))}
+.fade{opacity:0;transform:translateY(calc(1.5*var(--u)));animation:up .6s forwards}
+@keyframes up{to{opacity:1;transform:none}}
+.card{background:#fff;border-radius:calc(1.6*var(--u));padding:calc(1.4*var(--u)) calc(1.6*var(--u));margin:0 0 calc(1.4*var(--u));box-shadow:0 .4vh 1.2vh rgba(31,107,71,.12);
+  display:flex;gap:calc(1.2*var(--u));align-items:flex-start}
+.card .ic{font-size:calc(5.2*var(--u));line-height:1}
+.card small{display:block;color:var(--muted);font-size:calc(3.1*var(--u));line-height:1.35}
+.qbox{background:#fff;border-left:calc(.7*var(--u)) solid var(--yellow);border-radius:calc(1*var(--u));padding:calc(1.2*var(--u)) calc(1.6*var(--u));margin:0 0 calc(1.4*var(--u))}
+.pill{display:flex;align-items:center;border:2px solid var(--leaf);border-radius:99px;background:#fff;margin:0 0 calc(1.4*var(--u));overflow:hidden}
+.pill i{font-style:normal;background:var(--leaf);color:#fff;font-weight:800;padding:calc(1.2*var(--u)) calc(1.6*var(--u));font-size:calc(3.3*var(--u));white-space:nowrap;align-self:stretch;display:flex;align-items:center}
+.pill span{padding:calc(1*var(--u)) calc(1.8*var(--u));font-size:calc(3.6*var(--u));line-height:1.3}
+.pill.y{border-color:var(--yellow)} .pill.y i{background:var(--yellow);color:var(--ink)}
+.pill.g{border-color:var(--green2)} .pill.g i{background:var(--green2)}
+.hint{font-size:calc(3*var(--u));line-height:1.5;color:var(--muted);margin-top:calc(1*var(--u));position:relative;z-index:1}
+.chips{display:flex;flex-wrap:wrap;gap:calc(.8*var(--u));margin-top:calc(.6*var(--u))}
+.chips span{background:#fff;border:1.5px solid #d6e6cc;border-radius:99px;padding:calc(.8*var(--u)) calc(1.6*var(--u));font-size:calc(3.2*var(--u));opacity:0;animation:up .4s forwards}
+.chips span.on{background:var(--green);color:#fff;border-color:var(--green)}
+/* 안전 수칙 목록 */
+.rules{list-style:none;margin:0;padding:0;counter-reset:r}
+.rules li{counter-increment:r;display:flex;gap:calc(1*var(--u));align-items:center;background:#fff;border-radius:calc(1.2*var(--u));
+  padding:calc(1*var(--u)) calc(1.4*var(--u));margin-bottom:calc(1*var(--u));font-size:calc(3.4*var(--u));line-height:1.25;transition:.3s;border:2px solid transparent}
+.rules li::before{content:counter(r);flex:0 0 calc(4.8*var(--u));height:calc(4.8*var(--u));border-radius:50%;background:#e6efe0;color:var(--green);
+  font-weight:800;display:flex;align-items:center;justify-content:center;font-size:calc(2.9*var(--u))}
+.rules li{opacity:0;transform:translateX(calc(-4*var(--u)))}
+.rules li.in{opacity:1;transform:none;transition:opacity .5s, transform .5s, background .3s, border-color .3s}
+.rules li.in.on{border-color:#e9573f;background:#fff4ef;transform:translateX(calc(.8*var(--u)))}
+.rules li.on::before{background:#e9573f;color:#fff}
+
+/* ---------- 지도 무대 ---------- */
+#stageWrap{flex:1;position:relative;border-radius:calc(2.4*var(--u));overflow:hidden;background:#effcfd;cursor:pointer}
+body.noclick #stageWrap{cursor:default}
+#stage{position:absolute;left:0;top:0;width:2000px;height:1415px;transform-origin:0 0}
+#world{position:absolute;inset:0;transform-origin:0 0;transition:transform 1.6s cubic-bezier(.65,0,.25,1)}
+#map{position:absolute;inset:0;width:2000px;height:1415px;transition:filter .8s, opacity .8s}
+body[data-scene="cover"] #map, body[data-scene="jobs"] #map, body[data-scene="safety"] #map{filter:saturate(.5) brightness(1.05);opacity:.5}
+svg.ov{position:absolute;inset:0;width:2000px;height:1415px;overflow:visible;pointer-events:none}
+.layer{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .5s}
+
+/* 장면: 관광의 섬 — 비행기 + 명소 */
+body[data-scene="tour"] #tourLayer{opacity:1}
+.plane{position:absolute;left:0;top:0;width:90px;offset-rotate:auto;offset-distance:0%;opacity:0}
+body[data-scene="tour"] .plane{animation:fly 4.2s ease-in-out infinite}
+@keyframes fly{0%{offset-distance:0%;opacity:0}10%{opacity:1}85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+.ltag{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:18px;padding:10px 20px;box-shadow:0 5px 14px rgba(0,0,0,.2);
+  font-size:62px;font-weight:800;color:var(--green);white-space:nowrap;opacity:0;line-height:1.25}
+.ltag small{display:block;font-size:40px;color:var(--orange);font-weight:500}
+.ltag::after{content:"";position:absolute;left:50%;bottom:-14px;margin-left:-12px;border:12px solid transparent;border-top-color:#fff;border-bottom:0}
+body[data-scene="tour"] .ltag{animation:tagin .6s forwards}
+@keyframes tagin{from{opacity:0;transform:translate(-50%,-80%)}to{opacity:1;transform:translate(-50%,-100%)}}
+.visitors{position:absolute;left:880px;top:380px;width:0;height:0}
+.visitors span{position:absolute;font-size:80px;opacity:0;margin:-40px 0 0 -40px}
+body[data-scene="tour"] .visitors span{animation:spread 3s ease-out infinite}
+@keyframes spread{0%{opacity:0;transform:translate(0,0) scale(.5)}20%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1)}}
+
+/* 장면: 소비자 → 설계자 — 여행 말풍선 */
+body[data-scene="design"] #designLayer{opacity:1}
+.bub{position:absolute;transform:translate(-50%,-50%) scale(0);background:#fff;border-radius:50%;width:260px;height:260px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.2);border:6px solid var(--leaf)}
+.bub b{font-size:100px;line-height:1}
+.bub span{font-size:52px;font-weight:800;color:var(--green);margin-top:8px}
+body[data-scene="design"] .bub{animation:bub .6s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes bub{to{transform:translate(-50%,-50%) scale(1)}}
+.bub.maker{border-color:var(--orange);background:#fff8ec}
+
+/* 무대 위 큰 상자 (표지 · 직업 · 안전영상) */
+.over{position:absolute;inset:var(--hh,0) 0 0 0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .6s;padding:calc(3*var(--u))}
+body[data-scene="cover"] #cover, body[data-scene="jobs"] #jobs, #safety.show{opacity:1;pointer-events:auto}
+#safety .vbox{transform:scale(.9);transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+#safety.show .vbox{transform:none}
+#cover .box{background:rgba(255,255,255,.92);border-radius:calc(3*var(--u));padding:calc(4*var(--u)) calc(5*var(--u));text-align:center;box-shadow:0 1.5vh 4vh rgba(31,107,71,.25)}
+#cover .k{font-size:calc(2.8*var(--u));color:var(--green2);font-weight:500}
+#cover .t{font-size:calc(7.6*var(--u));font-weight:800;color:var(--green);margin:calc(1*var(--u)) 0}
+#cover .t em{font-style:normal;color:var(--orange)}
+#cover .s{font-size:calc(3*var(--u));color:var(--muted)}
+#cover .icons{display:flex;gap:calc(1.4*var(--u));justify-content:center;align-items:flex-end;margin-top:calc(2.4*var(--u))}
+#cover .icons img{height:calc(6.6*var(--u));animation:bob 2.2s ease-in-out infinite}
+#cover .icons img:nth-child(2n){animation-delay:.4s}
+#cover .icons img:nth-child(3n){animation-delay:.8s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(calc(-1*var(--u)))}}
+#jobs .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:calc(2*var(--u));width:100%;max-width:calc(130*var(--u))}
+.job{background:#fff;border-radius:calc(2.4*var(--u));padding:calc(2.6*var(--u)) calc(1.8*var(--u));box-shadow:0 1vh 2.4vh rgba(31,107,71,.2);text-align:center;
+  opacity:0;transform:translateY(calc(3*var(--u)))}
+body[data-scene="jobs"] .job{animation:up .6s forwards}
+.job .em{font-size:calc(6*var(--u));line-height:1.1}
+.job h3{margin:calc(1*var(--u)) 0;color:var(--green);font-size:calc(4*var(--u));line-height:1.25;word-break:keep-all}
+.job ul{list-style:none;margin:0;padding:0;font-size:calc(3*var(--u));line-height:1.4;word-break:keep-all;color:var(--ink)}
+.job.me{outline:calc(.6*var(--u)) solid var(--orange)}
+.job .tag{display:inline-block;margin-top:calc(1.2*var(--u));background:var(--orange);color:#fff;border-radius:99px;padding:calc(.5*var(--u)) calc(1.4*var(--u));font-size:calc(2.8*var(--u));font-weight:800}
+#safety .vbox{width:100%;max-width:calc(150*var(--u));background:#fff;border-radius:calc(2*var(--u));padding:calc(1.2*var(--u));box-shadow:0 1vh 3vh rgba(0,0,0,.25)}
+#safety video{width:100%;display:block;border-radius:calc(1.2*var(--u));background:#000}
+
+/* 지도 위쪽 헤드라인 */
+#head{position:absolute;left:0;right:0;top:0;height:var(--hh,12vh);display:flex;align-items:center;justify-content:center;
+  padding:calc(1*var(--u)) calc(3*var(--u)) 0;z-index:5;pointer-events:none}
+#head span{background:var(--green);color:#fff;font-weight:800;font-size:calc(4.4*var(--u));line-height:1.25;text-align:center;word-break:keep-all;
+  padding:calc(1.3*var(--u)) calc(3.4*var(--u));border-radius:calc(4*var(--u));box-shadow:0 .8vh 2vh rgba(31,107,71,.3);animation:headin .6s}
+#head span:empty, body[data-scene="cover"] #head{display:none}
+@keyframes headin{from{opacity:0;transform:translateY(calc(-2*var(--u)))}to{opacity:1;transform:none}}
+.chips.big span{font-size:calc(2.8*var(--u))}
+
+/* 핀 */
+.pin{position:absolute;width:0;height:0;opacity:0;transition:opacity .4s}
+.pin .dot{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:#fff;border:7px solid var(--orange);
+  box-shadow:0 4px 10px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;font-weight:800;color:var(--orange);font-size:22px}
+.pin .ring{position:absolute;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;border:5px solid var(--orange);opacity:0}
+body[data-scene="ask"] .pin{opacity:1}
+body[data-scene="ask"] .pin .ring{animation:ring 1.6s infinite}
+body[data-scene="ask"] .pin .dot::after{content:"?"}
+.pin.show{opacity:1}
+@keyframes ring{0%{transform:scale(1);opacity:.8}100%{transform:scale(2.6);opacity:0}}
+.pin.school .dot{background:var(--yellow);border-color:#e0a400;width:60px;height:60px;left:-30px;top:-30px;font-size:30px}
+.pin.school .ring{border-color:#e0a400;width:60px;height:60px;left:-30px;top:-30px}
+body[data-scene="ask"] .pin.school .dot::after, .pin.school.show .dot::after{content:"★";color:#a46b00}
+.schoolTag{position:absolute;left:38px;top:-26px;white-space:nowrap;background:var(--green);color:#fff;font-weight:800;font-size:54px;
+  padding:8px 26px;border-radius:99px;box-shadow:0 4px 10px rgba(0,0,0,.2);opacity:0;transform:translateX(-10px);transition:.5s .3s}
+body[data-scene="hyodon"] .schoolTag, body[data-scene="mission"] .schoolTag{opacity:1;transform:none}
+
+/* 연결선 */
+#lines line{stroke:#6b8f78;stroke-width:4;stroke-dasharray:10 9;opacity:0;transition:opacity .5s}
+#lines line.show{opacity:.9}
+
+/* 작품 */
+.item{position:absolute;transform:translate(-50%,-50%);opacity:0;pointer-events:none}
+.item .art{position:relative}
+.item img{display:block;width:100%;height:auto;-webkit-user-drag:none}
+.item .ghost{filter:grayscale(1) brightness(1.25) contrast(.9);opacity:.5}
+.item .color{position:absolute;inset:0;clip-path:inset(0 100% 0 0);filter:drop-shadow(0 10px 10px rgba(0,0,0,.22))}
+.item .pen{position:absolute;width:120px;top:0;left:0;opacity:0;pointer-events:none;z-index:3;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+.item .lab{position:absolute;left:50%;top:100%;transform:translate(-50%,8px);white-space:nowrap;text-align:center;
+  background:#fff;border-radius:20px;padding:10px 24px;box-shadow:0 4px 12px rgba(0,0,0,.18);opacity:0;transition:opacity .4s;line-height:1.25}
+.item .lab b{display:block;font-size:60px;color:var(--green);font-weight:800}
+.item .lab small{display:block;font-size:40px;color:var(--muted)}
+.item.on{opacity:1;animation:pop0 .4s}
+.item.draw .color{transition:clip-path 1.15s linear;clip-path:inset(0 0 0 0)}
+.item.draw .pen{opacity:1;animation:penmove 1.15s linear forwards}
+.item.done .art{animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+.item.done .ghost{opacity:0;transition:opacity .3s}
+.item.done .pen{opacity:0;transition:opacity .2s}
+.item.done .lab{opacity:1}
+.item.instant, .item.instant *{animation:none!important;transition:none!important}
+.item.instant .color{clip-path:inset(0 0 0 0)}
+@keyframes pop0{from{transform:translate(-50%,-50%) scale(.7)}to{transform:translate(-50%,-50%) scale(1)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.14) rotate(-3deg)}100%{transform:scale(1)}}
+@keyframes penmove{
+  0%{transform:translate(-40px,-10%) rotate(-28deg)} 12%{transform:translate(10%,30%) rotate(-28deg)}
+  25%{transform:translate(20%,0%) rotate(-28deg)} 38%{transform:translate(32%,45%) rotate(-28deg)}
+  50%{transform:translate(44%,10%) rotate(-28deg)} 62%{transform:translate(56%,55%) rotate(-28deg)}
+  75%{transform:translate(68%,15%) rotate(-28deg)} 88%{transform:translate(80%,50%) rotate(-28deg)}
+  100%{transform:translate(95%,20%) rotate(-28deg)}}
+.item.rock.done .art{animation:pop .55s cubic-bezier(.3,1.6,.5,1), rock 2.4s .6s ease-in-out infinite;transform-origin:50% 90%}
+.item.rock.instant.done .art{animation:rock 2.4s ease-in-out infinite!important}
+@keyframes rock{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+.item.swim.done .art{animation:pop .55s cubic-bezier(.3,1.6,.5,1), swim 2.6s .6s ease-in-out infinite}
+.item.swim.instant.done .art{animation:swim 2.6s ease-in-out infinite!important}
+@keyframes swim{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-14px) rotate(4deg)}}
+body[data-scene="hyodon"] .item:not(.local){opacity:.25;transition:opacity .8s}
+body[data-scene="hyodon"] #lines line{opacity:.25}
+body[data-scene="tour"] .item, body[data-scene="design"] .item{opacity:0}
+
+
+/* 아래 조작 막대 */
+#bar{position:fixed;left:calc(var(--pw) + 4*var(--u));right:calc(2*var(--u));bottom:calc(3*var(--u));display:flex;justify-content:center;pointer-events:none;z-index:20}
+#bar .in{display:flex;align-items:center;gap:calc(1*var(--u));background:rgba(255,255,255,.92);padding:calc(.8*var(--u)) calc(1.2*var(--u));border-radius:99px;
+  box-shadow:0 .6vh 1.6vh rgba(0,0,0,.18);pointer-events:auto;opacity:.35;transition:opacity .3s}
+#bar .in:hover{opacity:1}
+body[data-scene="safety"] #bar{bottom:calc(.8*var(--u))}
+button{font-family:inherit;cursor:pointer}
+#bar button{border:0;background:var(--green);color:#fff;font-weight:800;border-radius:99px;font-size:calc(2.2*var(--u));padding:calc(1*var(--u)) calc(1.8*var(--u))}
+#bar button.sub{background:#e6efe0;color:var(--green)}
+#dots{display:flex;gap:calc(.7*var(--u));margin:0 calc(.6*var(--u))}
+#dots i{width:calc(1.1*var(--u));height:calc(1.1*var(--u));border-radius:50%;background:#c5d8bd;cursor:pointer}
+#dots i.on{background:var(--green);transform:scale(1.3)}
+input[type=file]{display:none}
+</style>
+</head>
+<body data-scene="cover">
+<div id="app">
+  <aside id="panel"></aside>
+  <div id="stageWrap">
+    <div id="head"><span></span></div>
+    <div id="stage">
+      <div id="world">
+        <img id="map" src="img/jeju-map.png" alt="제주 지도">
+
+        <!-- 관광의 섬: 비행기·배가 제주로, 명소 이름표 -->
+        <div class="layer" id="tourLayer">
+          <div class="ltag" style="left:1000px;top:560px;animation-delay:.8s">한라산<small>우리나라에서 가장 높은 산</small></div>
+          <div class="ltag" style="left:1760px;top:440px;animation-delay:1.4s">성산일출봉<small>유네스코 세계자연유산</small></div>
+          <div class="ltag" style="left:1143px;top:930px;animation-delay:2s">쇠소깍<small>우리 동네 효돈</small></div>
+          <div class="ltag" style="left:880px;top:330px;animation-delay:2.6s">제주국제공항<small>여행객이 도착하는 곳</small></div>
+          <div class="visitors" id="visitors"></div>
+        </div>
+
+        <!-- 소비자 → 설계자: 여행에서 하는 일 -->
+        <div class="layer" id="designLayer">
+          <div class="bub" style="left:620px;top:560px;animation-delay:.3s"><b>🍽️</b><span>먹고</span></div>
+          <div class="bub" style="left:1340px;top:470px;animation-delay:.7s"><b>🏨</b><span>쉬고</span></div>
+          <div class="bub" style="left:560px;top:860px;animation-delay:1.1s"><b>🏄</b><span>경험하고</span></div>
+          <div class="bub maker" style="left:1400px;top:840px;animation-delay:1.8s"><b>🎁</b><span>기념품</span></div>
+        </div>
+
+        <svg class="ov" id="lines" viewBox="0 0 2000 1415"></svg>
+        <div id="pins"></div>
+        <div id="items"></div>
+      </div>
+    </div>
+
+    <div class="over" id="cover"><div class="box">
+      <div class="k">효돈중학교 · 3D펜 진로체험</div>
+      <div class="t">제주 <em>굿즈</em> 디자이너</div>
+      <div class="s">제주를 담은 관광상품을 3D펜으로 만드는 디자이너 도전기</div>
+      <div class="icons" id="coverIcons"></div>
+    </div></div>
+
+    <div class="over" id="jobs"><div class="grid">
+      <div class="job me" style="animation-delay:.2s"><div class="em">🎨</div><h3>제품 디자이너</h3>
+        <ul><li>아름답고 쓸모 있는 물건 디자인</li><li>모양과 색깔 결정</li><li>사람들이 좋아할 제품 만들기</li></ul><span class="tag">오늘 우리가 해 볼 일!</span></div>
+      <div class="job" style="animation-delay:.6s"><div class="em">🖨️</div><h3>3D 프린팅 엔지니어</h3>
+        <ul><li>3D 프린터로 입체 물건 제작</li><li>컴퓨터 설계를 실제로 만들기</li><li>미래 제조업의 핵심 직업</li></ul></div>
+      <div class="job" style="animation-delay:1s"><div class="em">🏛️</div><h3>디지털 복원 아티스트</h3>
+        <ul><li>오래된 문화재를 디지털로 복원</li><li>3D 기술로 옛 모습 재현</li><li>문화유산 보존에 기여</li></ul></div>
+    </div></div>
+
+    <div class="over" id="safety"><div class="vbox">
+      <video id="safeVideo" src="safe.mp4" controls preload="metadata" playsinline></video>
+    </div></div>
+  </div>
+</div>
+
+<div id="bar"><div class="in">
+  <button class="sub" id="prev">◀</button>
+  <div id="dots"></div>
+  <button id="next">다음 ▶</button>
+  <button class="sub" id="full" title="전체 화면 (F)">⛶</button>
+</div></div>
+
+<input type="file" id="file" accept="image/*" multiple>
+
+<script>
+/* =========================================================
+   지도 위 위치 (jeju-map.png 픽셀, 2000×1415)
+   pin = 실제 장소 자리 · img = 작품 그림을 띄울 자리 · w = 그림 너비
+   ========================================================= */
+const ITEMS = [
+  {id:'haenyeo',  file:'haenyeo.png',  name:'해녀 & 테왁 키링', place:'구좌 하도',     pin:[1643,315], img:[1655,130], w:190},
+  {id:'pig',      file:'pig.png',      name:'흔들 흑돼지',      place:'제주시',        pin:[905,345],  img:[905,130],  w:230, rock:true},
+  {id:'pony',     file:'pony.png',     name:'흔들 조랑말',      place:'애월',          pin:[661,570],  img:[330,250],  w:240, rock:true},
+  {id:'harubang', file:'harubang.png', name:'돌하르방 인형',    place:'성읍민속마을',  pin:[1498,643], img:[1770,830], w:150},
+  {id:'camellia', file:'camellia.png', name:'동백꽃 브로치',    place:'남원 신흥리',   pin:[1334,897], img:[1585,1150],w:220},
+  {id:'gyul',     file:'gyul.png',     name:'흔들 귤이',        place:'우리 동네 효돈', pin:[1120,958], img:[1205,1165],w:210, rock:true, local:true, school:true},
+  {id:'bungeo',   file:'bungeo.png',   name:'귤 먹은 붕어빵',   place:'서귀포 올레시장', pin:[985,975],  img:[795,1170], w:240, local:true},
+  {id:'dolphin',  file:'dolphin.png',  name:'흔들 돌고래',      place:'대정 앞바다',   pin:[205,880],  img:[220,1090], w:250, rock:true},
+];
+const ZOOM_HYODON = {cx:1060, cy:1030, s:2};
+// 안전영상(safe.mp4)에서 각 수칙이 나오는 시각(초) — 목록에 빨간 표시가 따라가요
+const SAFETY = [
+  [0,  '노즐 끝은 뜨거워요! 만지지 않기'],
+  [38, '내려놓을 땐 펜촉이 위로'],
+  [46, '환기는 필수! 창문 열기'],
+  [60, '쓴 필라멘트는 꼭 자르기'],
+  [70, '펜으로 장난치지 않기'],
+  [86, '다 쓰면 깨끗이 정리하기'],
+];
+const SAFETY_START = 22;   // 이 시각 전(인트로·재료 소개)에는 표시 안 함
+
+const PEN_SVG = `<svg viewBox="0 0 120 30" xmlns="http://www.w3.org/2000/svg">
+  <path d="M2 15 L16 9 L16 21 Z" fill="#9aa5ad"/><path d="M0 15 L5 13 L5 17 Z" fill="#f28a1a"/>
+  <rect x="15" y="5" width="80" height="20" rx="9" fill="#4fb3e8"/><rect x="15" y="5" width="80" height="7" rx="3.5" fill="#8fd3f5"/>
+  <rect x="60" y="9" width="14" height="12" rx="3" fill="#1f6b47"/><circle cx="83" cy="15" r="3" fill="#f7d23e"/>
+  <rect x="93" y="8" width="22" height="14" rx="6" fill="#2b7fb0"/></svg>`;
+const PEN_ICON = `<svg class="pen" viewBox="0 0 48 48"><g transform="rotate(-45 24 24)"><path d="M4 24 L12 20 L12 28 Z" fill="#9aa5ad"/><rect x="11" y="18" width="30" height="12" rx="5" fill="#4fb3e8"/><rect x="28" y="20" width="6" height="8" rx="2" fill="#1f6b47"/></g><path d="M6 44 Q14 38 20 42 T34 40" stroke="#f28a1a" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+const PLANE = `<svg viewBox="0 0 100 60"><path d="M98 30 C98 26 92 24 86 24 L62 24 L40 4 L30 4 L42 24 L20 24 L12 14 L4 14 L10 30 L4 46 L12 46 L20 36 L42 36 L30 56 L40 56 L62 36 L86 36 C92 36 98 34 98 30 Z" fill="#fff" stroke="#2b7fb0" stroke-width="4" stroke-linejoin="round"/></svg>`;
+const d = (t, s) => `style="animation-delay:${s}s"` ;
+
+/* ---------- 장면 ---------- */
+const SCENES = [
+  { id:'cover', badge:'효돈중 · 3D펜 진로체험', title:'제주 굿즈 디자이너', one:true, head:'',
+    html:`<p>오늘은 <b>3D펜</b>으로<br>제주 관광상품을 만들어요.</p>
+          <p>그런데 <b class="o">왜</b> 만들까요?</p>`,
+    hint:'화면을 누르면 넘어가요 →' },
+
+  { id:'tour', badge:'프로그램 소개', title:'제주는<br>관광의 섬', head:'✈️ 우리나라 여행객이 가장 많이 찾는 섬, 제주',
+    html:`<p class="fade" ${d(0,.2)}>그래서 <b class="o">관광산업</b>이<br>아주 중요해요.</p>
+          <div class="card fade" ${d(0,.8)}><span class="ic">🏔️</span><div><b>한라산</b><small>우리나라에서 가장 높은 산</small></div></div>
+          <div class="card fade" ${d(0,1.4)}><span class="ic">🌋</span><div><b>성산일출봉</b><small>유네스코 세계자연유산</small></div></div>
+          <div class="card fade mine" ${d(0,2)}><span class="ic">🌊</span><div><b>쇠소깍 <em>우리 동네!</em></b><small>민물과 바다가 만나는 효돈의 명소</small></div></div>` },
+
+  { id:'design', badge:'소비자에서 설계자로', title:'즐기는 사람?<br>만드는 사람!', head:'🍽️ 먹고 · 🏨 쉬고 · 🏄 경험하고 · 🎁 사 가는 것, 누가 만들까요?',
+    html:`<div class="qbox fade" ${d(0,.2)}>무엇을 먹을까? 어디서 쉴까?<br>👉 고르는 사람 = <b>소비자</b></div>
+          <div class="qbox fade" ${d(0,1.2)} style="border-color:var(--orange)">먹고, 쉬고, 즐길 것을<br>👉 만드는 사람 = <b class="o">설계자</b></div>
+          <p class="fade" ${d(0,2.2)}>오늘 우리는 <b class="o">기념품</b>을 만드는 설계자!</p>` },
+
+  { id:'jobs', badge:'직업 탐색', title:'3D 기술과<br>관련된 직업', head:'🎨 오늘 우리는 제품 디자이너가 되어 봐요',
+    html:`<p><b>3D 기술</b>은 물건을 만드는<br>방법을 바꾸고 있어요.</p>
+          <div class="chips"><span ${d(0,.4)}>🏠 3D로 지은 집</span><span ${d(0,.6)}>🍫 3D 초콜릿</span><span ${d(0,.8)}>🎂 3D 케이크</span></div>` },
+
+  { id:'ask', badge:'생각해 봐요', title:'제주 기념품,<br>뭘 사 갈까?', head:'🤔 이곳을 떠올리게 하는 기념품은 무엇일까요?',
+    html:`<p>지도에 <b class="o">?</b> 가 생겼어요.</p>
+          <div class="chips"><span ${d(0,.4)}>🌊 바다</span><span ${d(0,.6)}>🐬 돌고래</span><span ${d(0,.8)}>🌺 꽃</span><span ${d(0,1)}>🗿 돌하르방</span><span ${d(0,1.2)}>🐴 동물</span><span ${d(0,1.4)}>🍊 특산물</span><span ${d(0,1.6)}>🐟 간식</span></div>` },
+
+  { id:'items', badge:'제주 소품 도안 8가지', title:'3D펜으로 만드는<br>제주 굿즈', head:'✏️ 도안을 따라 그리면 제주 굿즈 완성!',
+    html:`<div class="chips big" id="itemChips"></div>` },
+
+  { id:'hyodon', badge:'우리 동네 효돈', title:'효돈은<br><span style="color:var(--orange)">귤의 고장</span> 🍊', head:'★ 우리 동네 특산물도 멋진 관광상품이 돼요',
+    html:`<p>따뜻한 바람을 맞고 자란<br><b class="o">효돈 감귤</b>이 유명해요.</p>
+          <div class="card fade" ${d(0,.6)}><span class="ic">🍊</span><div><b>흔들 귤이</b><small>흔들흔들 웃는 귤 친구</small></div></div>
+          <div class="card fade" ${d(0,1)}><span class="ic">🐟</span><div><b>귤 먹은 붕어빵</b><small>베어 물면 귤 단면이 쏙!</small></div></div>` },
+
+  { id:'mission', badge:'오늘의 도전 미션', title:'오늘의<br>미션', head:'🗺️ 제주 지도를 우리 작품으로 채워요',
+    html:`<div class="pill y fade" ${d(0,.2)}><i>역할</i><span><b>굿즈 디자이너</b></span></div>
+          <div class="pill g fade" ${d(0,.6)}><i>미션</i><span>도안 1개 골라<br>3D펜으로 완성!</span></div>
+          <div class="pill fade" ${d(0,1)}><i>발표</i><span>소개 카드로<br>내 작품 자랑하기</span></div>
+          <p class="fade oneq" ${d(0,1.5)}>💡 여행객이 <b class="o">왜 사고 싶을까?</b></p>` },
+
+  { id:'safety', badge:'시작하기 전에 꼭!', title:'3D펜 안전 수칙', one:true, head:'⚠️ 영상을 보고 안전 수칙을 꼭 지켜요',
+    html:`<ul class="rules" id="rules">${SAFETY.map(r => `<li>${r[1]}</li>`).join('')}</ul>
+          <p class="hint" id="safeHint" style="margin-top:0;opacity:0;transition:opacity .5s">🙋 도움이 필요하면 손 들기</p>`,
+    noclick:true },
+
+];const MAIN = SCENES;
+const idx = id => SCENES.findIndex(s => s.id === id);
+const ITEM_SCENES = ['items', 'hyodon', 'mission'];   // 작품이 다 보이는 장면
+
+/* ---------- 만들기 ---------- */
+const $ = s => document.querySelector(s);
+const panel = $('#panel'), world = $('#world'), video = $('#safeVideo');
+const pinsEl = $('#pins'), itemsEl = $('#items'), linesEl = $('#lines');
+
+$('#coverIcons').innerHTML = ITEMS.map(it => `<img src="img/${it.file}" alt="">`).join('');
+
+// 관광의 섬: 비행기 (육지·해외에서 공항으로)
+[['M 700 -120 C 760 100 820 250 870 370', 0], ['M 2150 80 C 1700 120 1200 250 900 370', 1.1],
+ ['M -150 200 C 200 220 600 300 860 375', 2.2], ['M 1400 -150 C 1250 100 1050 280 890 365', 3.1]].forEach(([p, s]) => {
+  const pl = document.createElement('div'); pl.className = 'plane'; pl.innerHTML = PLANE;
+  pl.style.offsetPath = `path('${p}')`; pl.style.animationDelay = s + 's';
+  $('#tourLayer').appendChild(pl);
+});
+['🧳', '📸', '🎒', '🧳', '📸', '🎒'].forEach((e, i) => {
+  const a = i / 6 * Math.PI * 2 + .4, sp = document.createElement('span');
+  sp.textContent = e; sp.style.setProperty('--dx', Math.cos(a) * 420 + 'px'); sp.style.setProperty('--dy', Math.sin(a) * 260 + 160 + 'px');
+  sp.style.animationDelay = (i * .5) + 's'; $('#visitors').appendChild(sp);
+});
+
+ITEMS.forEach(it => {
+  const p = document.createElement('div');
+  p.className = 'pin' + (it.school ? ' school' : '');
+  p.style.left = it.pin[0] + 'px'; p.style.top = it.pin[1] + 'px';
+  p.innerHTML = `<div class="ring"></div><div class="dot"></div>` + (it.school ? `<div class="schoolTag">★ 우리 학교 · 효돈중</div>` : '');
+  pinsEl.appendChild(p); it.pinEl = p;
+
+  const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+  ln.setAttribute('x1', it.pin[0]); ln.setAttribute('y1', it.pin[1]);
+  ln.setAttribute('x2', it.img[0]); ln.setAttribute('y2', it.img[1]);
+  linesEl.appendChild(ln); it.lineEl = ln;
+
+  const el = document.createElement('div');
+  el.className = 'item' + (it.rock ? ' rock' : '') + (it.swim ? ' swim' : '') + (it.local ? ' local' : '');
+  el.style.left = it.img[0] + 'px'; el.style.top = it.img[1] + 'px'; el.style.width = it.w + 'px';
+  el.innerHTML = `<div class="art"><img class="ghost" src="img/${it.file}" alt=""><img class="color" src="img/${it.file}" alt="${it.name}">
+     <div class="pen">${PEN_SVG}</div></div>
+     <div class="lab"><b>${it.name}</b><small>${it.place}</small></div>`;
+  itemsEl.appendChild(el); it.el = el;
+});
+
+/* ---------- 화면 맞추기 ---------- */
+function fit() {
+  // 지도는 아래쪽에 붙이고, 남는 위쪽 공간은 헤드라인에 써요 (최소 13u 확보)
+  const w = $('#stageWrap'), W = w.clientWidth, H = w.clientHeight;
+  const u = Math.min(innerHeight / 100, innerWidth * .0056), band = 13 * u;
+  const s = Math.min(W / 2000, (H - band) / 1415);
+  const x = (W - 2000 * s) / 2, y = H - 1415 * s;
+  $('#stage').style.transform = `translate(${x}px, ${y}px) scale(${s})`;
+  w.style.setProperty('--hh', y + 'px');
+}
+addEventListener('resize', fit); fit();
+
+/* ---------- 작품 상태 ---------- */
+let timers = [];
+const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+function hideItems() {
+  ITEMS.forEach(it => { it.el.classList.remove('on', 'draw', 'done', 'instant'); it.pinEl.classList.remove('show'); it.lineEl.classList.remove('show'); });
+}
+function showAllInstant() {
+  ITEMS.forEach(it => { it.el.classList.add('on', 'draw', 'done', 'instant'); it.pinEl.classList.add('show'); it.lineEl.classList.add('show'); });
+}
+function animateItems() {
+  const chips = $('#itemChips');
+  ITEMS.forEach((it, i) => {
+    const c = document.createElement('span'); c.textContent = it.name; c.style.animationDelay = (i * 1.2) + 's';
+    chips.appendChild(c);
+    later(() => {
+      it.pinEl.classList.add('show'); it.lineEl.classList.add('show'); it.el.classList.add('on');
+      later(() => it.el.classList.add('draw'), 300);
+      later(() => { it.el.classList.add('done'); c.classList.add('on'); }, 1500);
+    }, 400 + i * 1200);
+  });
+}
+
+/* ---------- 장면 전환 ---------- */
+let cur = -1;
+function go(n) {
+  n = Math.max(0, Math.min(SCENES.length - 1, n));
+  const prev = cur; cur = n;
+  timers.forEach(clearTimeout); timers = [];
+  const sc = SCENES[n];
+  document.body.dataset.scene = sc.id;
+  document.body.classList.toggle('noclick', !!sc.noclick);
+  $('#head').innerHTML = `<span>${sc.head || ''}</span>`;
+  panel.innerHTML = `<span class="badge">${sc.badge}</span><h1 class="ttl${sc.one ? ' one' : ''}">${sc.title}${PEN_ICON}</h1><div class="uline"></div>
+    <div class="body">${sc.html}</div>${sc.hint ? `<div class="hint">${sc.hint}</div>` : ''}`;
+
+  const z = ZOOM_HYODON;
+  world.style.transform = sc.id === 'hyodon' ? `translate(${1000 - z.s * z.cx}px, ${707 - z.s * z.cy}px) scale(${z.s})` : '';
+
+  if (!ITEM_SCENES.includes(sc.id)) hideItems();
+  if (sc.id === 'items') {
+    if (prev > n) { showAllInstant(); ITEMS.forEach(it => { const c = document.createElement('span'); c.className = 'on'; c.textContent = it.name; $('#itemChips').appendChild(c); }); }
+    else { hideItems(); animateItems(); }
+  } else if (ITEM_SCENES.includes(sc.id) && !ITEMS[0].el.classList.contains('done')) showAllInstant();
+
+  $('#safety').classList.remove('show'); video.pause(); safetyShown = false;
+  if (sc.id === 'safety') {
+    // 왼쪽 수칙이 하나씩 나온 뒤 → 영상 등장
+    const lis = [...document.querySelectorAll('#rules li')];
+    lis.forEach((li, i) => later(() => { lis.forEach(l => l.classList.remove('on')); li.classList.add('in', 'on'); }, 600 + i * RULE_GAP));
+    later(() => { $('#safeHint').style.opacity = 1; }, 600 + lis.length * RULE_GAP);
+    later(showSafetyVideo, 600 + lis.length * RULE_GAP + 1200);
+  }
+
+  const mi = MAIN.indexOf(sc);
+  $('#dots').querySelectorAll('i').forEach((el, i) => el.classList.toggle('on', i === mi));
+  const last = sc.id === 'safety';
+  $('#next').textContent = last ? '처음으로 ↺' : '다음 ▶';
+}
+let safetyShown = false;
+const RULE_GAP = 1500;   // 수칙이 하나씩 나오는 간격(ms)
+function showSafetyVideo() {
+  timers.forEach(clearTimeout); timers = [];
+  document.querySelectorAll('#rules li').forEach(l => { l.classList.add('in'); l.classList.remove('on'); });
+  $('#safeHint').style.opacity = 1;
+  $('#safety').classList.add('show'); safetyShown = true;
+  video.currentTime = 0; video.play().catch(() => {});
+}
+// 안전영상 진행에 맞춰 수칙 강조
+video.addEventListener('timeupdate', () => {
+  if (!safetyShown) return;
+  const t = video.currentTime; let k = -1;
+  if (t >= SAFETY_START) SAFETY.forEach((r, i) => { if (t >= r[0]) k = i; });
+  document.querySelectorAll('#rules li').forEach((li, i) => li.classList.toggle('on', i === k));
+});
+
+$('#dots').innerHTML = MAIN.map((s, i) => `<i title="${i + 1}"></i>`).join('');
+$('#dots').addEventListener('click', e => { const i = [...$('#dots').children].indexOf(e.target); if (i >= 0) go(idx(MAIN[i].id)); });
+function next() {
+  const id = SCENES[cur].id;
+  if (id === 'safety' && !safetyShown) return showSafetyVideo();   // 수칙 소개 중에 넘기면 바로 영상
+  if (id === 'safety') return go(0);
+  go(cur + 1);
+}
+function prevScene() { go(cur - 1); }
+$('#next').onclick = next; $('#prev').onclick = prevScene;
+$('#stageWrap').addEventListener('click', () => { if (!SCENES[cur].noclick) next(); });
+$('#panel').addEventListener('click', () => { if (!SCENES[cur].noclick) next(); });
+$('#full').onclick = toggleFull;
+function toggleFull() { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+addEventListener('keydown', e => {
+  if (['ArrowRight', 'PageDown', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+  else if (e.key === ' ') { e.preventDefault(); if (SCENES[cur].id === 'safety' && safetyShown) { video.paused ? video.play() : video.pause(); } else next(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prevScene(); }
+  else if (e.key === 'Home') go(0);
+  else if (e.key === 'End') go(idx('safety'));
+  else if (e.key === 'f' || e.key === 'F') toggleFull();
+});
+
+go(0);
+</script>
+</body>
+</html>
