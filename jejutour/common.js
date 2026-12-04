@@ -575,7 +575,8 @@ function bumpCar(sign, ms){
 const KM_PER_CELL = window.KM_PER_CELL || 7, TAXI_KMH = 40;
 const THEME_DESC = { H:'옛 제주 사람들의 삶과 역사를 따라 걷는 시간 여행',
   V:'화산이 만든 오름·동굴·바위를 만나는 자연 탐험', S:'바다와 함께 살아온 해녀와 바닷가 마을 이야기',
-  M:'신들과 전설이 깃든 곳을 찾아 떠나는 신화 여행', A:'예술과 쉼이 있는 곳에서 몸과 마음을 쉬는 힐링 여행' };
+  M:'신들과 전설이 깃든 곳을 찾아 떠나는 신화 여행', A:'예술과 쉼이 있는 곳에서 몸과 마음을 쉬는 힐링 여행',
+  MY:'헤리티지 100곳을 직접 찾아보고 고른 나만의 여행' };
 const STAY_MIN = { '자연':80, '문화':60, '무형':60, '연계':60 };
 const hhmm = m => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
 const round5 = v => Math.max(10, Math.round(v / 5) * 5);

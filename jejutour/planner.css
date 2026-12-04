@@ -504,3 +504,47 @@ button.ghost{min-height:2.3em; font-size:.92em;}
 body.running #pvPath{opacity:.35;}
 .pvX{position:absolute; transform:translate(-50%,-50%); color:#dc2626; font-weight:900; font-size:calc(var(--cell) * .5); z-index:3; pointer-events:none; text-shadow:0 0 3px #fff;}
 body.running .pvX{display:none;}
+
+/* =====================================================================
+   고르는 방법(🎲 AI가 골라줘! / 🔍 내가 찾아볼래!) · 직접 검색해서 고르기
+   ===================================================================== */
+#modes{display:flex; flex-direction:column; gap:.7em; margin-top:.6em;}
+#modes .theme{padding:.9em 1em;}
+#modes .theme .ti{font-size:2em;}
+#modes .theme b{font-size:1.15em; color:var(--tc);}
+.backLink{border:0; background:none; font:inherit; font-weight:700; color:var(--muted); cursor:pointer; padding:0; margin-bottom:.4em; font-size:.85em;}
+.backLink:hover{color:var(--ink);}
+#myBox{display:flex; flex-direction:column; gap:.55em;}
+#myBox[hidden], #themeBox[hidden], #modeBox[hidden], #btnReroll[hidden]{display:none !important;}
+.rules{background:#fff5f8; border:1.5px solid #f9c4d6; border-radius:10px; padding:.45em .6em; font-size:.85em;}
+.rules .rt{font-weight:900; color:#be185d; margin-bottom:.25em;}
+.rules .rt small{font-weight:600; color:#9f6b80; font-size:.85em; margin-left:.3em;}
+.rGrid{display:grid; grid-template-columns:1fr 1fr; gap:.2em .5em; line-height:1.35;}
+.rGrid b{color:#9d174d;}
+.rTip{margin-top:.3em; font-size:.9em; color:#5b6b83; line-height:1.35;}
+.zoneEx{display:inline-block; width:1em; height:1em; vertical-align:-.15em; border-radius:3px; background:rgba(239,68,68,.25); border:1.5px dashed #ef4444;}
+.hpLink{display:block; text-decoration:none; color:#0f766e; font-weight:800; font-size:.85em; padding:.1em .1em;}
+.hpLink:hover{text-decoration:underline;}
+.myHead{font-weight:900; font-size:.9em; margin-bottom:.3em;} .myHead b{color:#db2777;}
+#courseList:has(.myHead){display:flex; flex-direction:column; gap:.4em; border-top:1px dashed #cbd5e1; padding-top:.5em;}
+.searchRow input{width:100%; box-sizing:border-box; font:inherit; font-weight:700; padding:.55em .7em; border:2px solid #db2777; border-radius:10px; outline:none; background:#fff;}
+.searchRow input:focus{box-shadow:0 0 0 3px rgba(219,39,119,.15);}
+#kwChips{display:flex; flex-wrap:wrap; gap:.3em;}
+.chip{border:1px solid var(--line); background:#fff; border-radius:999px; font:inherit; font-size:.8em; font-weight:700; color:#475569; padding:.15em .6em; cursor:pointer;}
+.chip:hover{border-color:#db2777; color:#db2777;}
+#myCount{font-size:.85em; color:#475569;} #myCount .ok{color:#0f766e;}
+#myResults{display:flex; flex-direction:column; gap:.35em; max-height:15em; overflow:auto; padding-right:.2em;}
+.rItem{display:flex; align-items:center; gap:.5em; background:#fff; border-radius:10px; padding:.45em .55em; box-shadow:0 0 0 1px var(--line) inset; cursor:pointer;}
+.rItem:hover{box-shadow:0 0 0 2px #db2777 inset;}
+.rItem.no{background:#f8fafc; opacity:.75;}
+.rItem.no:hover{box-shadow:0 0 0 1px #cbd5e1 inset;}
+.rBody{flex:1; min-width:0;}
+.rBody b{display:block; font-size:.92em;}
+.rBody small{display:block; color:#5b6b83; font-size:.78em; font-weight:600;}
+.rBody .why, .spotCard .why{color:#b42318; font-weight:700;}
+.rItem .add{flex:none; background:#db2777; color:#fff; border:0;}
+.rItem .add:disabled{background:#cbd5e1; cursor:default;}
+.cItem.empty{background:#fafbfc; box-shadow:0 0 0 1.5px dashed #cbd5e1 inset;}
+.cItem.empty .cNum{background:#cbd5e1 !important;}
+.zone{position:absolute; transform:translate(-50%,-50%); background:rgba(239,68,68,.18); border:2px dashed rgba(239,68,68,.75); box-sizing:border-box; pointer-events:none; z-index:1; border-radius:6px;}
+.spotCard .src a{color:#0f766e; font-weight:700;}

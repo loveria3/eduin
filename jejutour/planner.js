@@ -49,11 +49,35 @@ function buildBoard(){
 function drawDots(){
   const step = +document.body.dataset.step;
   HERITAGE.forEach(s => {
+    if (isMy() && step === 2){                     // 내가 찾아볼래: 100곳 모두 보이고, 고를 수 없는 곳은 흐리게
+      const no = !!pickProblem(s, course) || course.length >= COURSE_SIZE;
+      s.el.classList.toggle('show', !course.includes(s.id));
+      s.el.classList.toggle('pickable', !no);
+      s.el.style.opacity = no ? .3 : 1;
+      return;
+    }
     const show = step === 1 || (step === 2 && (s.theme === theme || pickSlot !== null));
     s.el.classList.toggle('show', show && !course.includes(s.id));
     s.el.classList.toggle('pickable', pickSlot !== null && !s.island);
     s.el.style.opacity = step === 1 ? .55 : (s.theme === theme ? 1 : .45);
   });
+  // 이미 고른 곳이 있는 칸을 빨갛게 (내가 찾아볼래 · 바꾸기 중) — 같은 칸은 못 골라요
+  layer.querySelectorAll('.zone').forEach(z => z.remove());
+  if (step === 2 && (isMy() || pickSlot !== null)){
+    const seen = new Set();
+    course.forEach((id, i) => {
+      if (i === pickSlot) return;
+      const s = SPOT[id];
+      {
+        const r = s.row, c = s.col, k = r + ',' + c;
+        if (seen.has(k)) return; seen.add(k);
+        const z = document.createElement('div'), q = cellRect(r, c);
+        z.className = 'zone';
+        Object.assign(z.style, { left:q.x + '%', top:q.y + '%', width:q.w + '%', height:q.h + '%' });
+        layer.insertBefore(z, layer.firstChild);
+      }
+    });
+  }
   Object.values(pins).forEach(p => p.remove()); pins = {};
   course.forEach((id, i) => {
     const s = SPOT[id], p = document.createElement('div');
@@ -77,12 +101,14 @@ const HINT = {
   2: '번호 핀이 추천 코스예요 · 점을 누르면 장소 설명을 볼 수 있어요',
   3: `${START.name}에서 ${['위(북쪽)', '오른쪽(동쪽)', '아래(남쪽·서귀포 쪽)', '왼쪽(서쪽)'][START.dir]}를 보고 출발 · 한 칸 = 10cm`,
   4: '여행 계획을 채우고 저장해요',
+  my: '점을 눌러 장소를 담아요 · 빨간 칸은 이미 고른 곳이 있는 칸이라 더 못 골라요',
 };
 function go(step){
   document.body.dataset.step = step;
-  $('leftTitle').textContent = ['', '테마 고르기', '코스 정하기', '코딩 미션', '여행 계획'][step];
-  $('mapHint').textContent = HINT[step];
+  $('leftTitle').textContent = ['', '여행지 고르기', '코스 정하기', '코딩 미션', '여행 계획'][step];
+  $('mapHint').textContent = step === 2 && isMy() ? HINT.my : HINT[step];
   pickSlot = null;
+  if (step === 1) showModeBox(false);
   if (step === 2) drawCourse();
   if (step === 3){ drawMission(); drawStack(); requestAnimationFrame(() => fitBlocks(['palette']));
     if (!prog.length && introSeen !== course.join()) showIntro(); preview(); }
@@ -91,9 +117,79 @@ function go(step){
   drawDots(); drawScore(); save();
 }
 
+/* ① 고르는 방법: 🎲 AI가 골라줘! / 🔍 내가 찾아볼래! */
+const isMy = () => !!(THEMES[theme] && THEMES[theme].my);
+function showModeBox(ai){ $('modeBox').hidden = !!ai; $('themeBox').hidden = !ai; updateGuide(); }
+$('modes').querySelectorAll('button').forEach(b => b.onclick = () => {
+  Sound.unlock();
+  if (b.dataset.m === 'ai'){ showModeBox(true); return; }
+  if (!isMy()){                                     // 테마에서 바꿔 왔으면 코스·코드를 새로
+    theme = 'MY'; course = []; prog = []; last = { stamps:[], crashes:0 }; $('courseName').value = '';
+  }
+  go(2);
+});
+$('btnModeBack').onclick = () => showModeBox(false);
+
+/* 고를 수 있는지 검사 — 안 되면 이유(문장), 되면 '' */
+function pickProblem(s, list){
+  if (s.island) return '⛴ 섬이라서 오토카로 못 가요';
+  if (isStart(s)) return '✈️ 출발 칸(공항)과 같은 칸이에요';
+  if (cellType(s.row, s.col) !== 'land' || dist(START, s) >= 99) return '🚫 오토카가 갈 수 없는 칸이에요';
+  if (list.includes(s.id)) return '';
+  const same = list.map(i => SPOT[i]).find(o => o.row === s.row && o.col === s.col);   // 직접 고를 때는 같은 칸만 안 돼요
+  if (same) return `📍 ${josa(same.key, '과', '와')} 같은 칸이에요`;
+  return '';
+}
+function addMy(id){
+  const s = SPOT[id];
+  if (course.length >= COURSE_SIZE){ toast(`벌써 ${COURSE_SIZE}곳을 골랐어요 · 바꾸려면 먼저 빼기를 눌러요`, 'bad'); return; }
+  const p = pickProblem(s, course);
+  if (p){ toast(p, 'bad'); return; }
+  course = bestOrder(course.concat(id).map(i => SPOT[i])).list.map(x => x.id);
+  prog = []; last = { stamps:[], crashes:0 };
+  Sound.ding();
+  toast(course.length < COURSE_SIZE ? `${josa(s.key, '을', '를')} 담았어요 · ${COURSE_SIZE - course.length}곳 더 골라요` : `${COURSE_SIZE}곳을 다 골랐어요! 코스 이름을 지어 볼까요?`);
+  drawCourse(); drawDots(); save();
+}
+function removeMy(id){
+  course = course.filter(i => i !== id);
+  course = course.length ? bestOrder(course.map(i => SPOT[i])).list.map(x => x.id) : [];
+  prog = []; last = { stamps:[], crashes:0 };
+  drawCourse(); drawDots(); save();
+}
+const normQ = t => String(t || '').replace(/\s+/g, '').toLowerCase();
+const KEYWORDS = ['해녀', '오름', '향교', '폭포', '동굴', '숲', '미술관', '화석', '성'];
+function drawMyResults(){
+  const q = normQ($('mySearch').value), full = course.length >= COURSE_SIZE;
+  const hits = !q ? [] : HERITAGE.filter(s => normQ([s.name, s.key, s.area, s.intro, s.mission, CAT_NAME[s.cat], THEMES[s.theme].name].join(' ')).includes(q))
+    .map(s => ({ s, p:course.includes(s.id) ? '✅ 이미 담았어요' : pickProblem(s, course) }));
+  hits.sort((a, b) => (!!a.p - !!b.p));            // 고를 수 있는 곳 먼저
+  $('myCount').innerHTML = full
+    ? `<b class="ok">✅ ${COURSE_SIZE}곳을 다 골랐어요!</b> 다른 곳으로 바꾸려면 위에서 <b>빼기</b>를 눌러요`
+    : q ? `'${esc($('mySearch').value.trim())}' 검색 결과 <b>${hits.length}곳</b>` + (hits.length ? '' : ' · 다른 낱말로 찾아봐요')
+        : '👆 검색어를 적거나 지도에서 점을 눌러 장소를 찾아요';
+  $('myResults').innerHTML = hits.map(({ s, p }) => {
+    const t = THEMES[s.theme];
+    return `<div class="rItem${p ? ' no' : ''}" data-id="${s.id}"><div class="rBody">
+      <b>${esc(s.name)}</b><small><span class="cat" style="background:${t.color};color:#fff">${t.icon} ${t.name}</span>${esc(s.area)} · ${s.row}행 ${s.col}열</small>
+      ${p ? `<small class="why">${p}</small>` : ''}</div>
+      ${p ? '' : `<button class="mini add" data-id="${s.id}"${full ? ' disabled' : ''}>＋ 담기</button>`}</div>`;
+  }).join('');
+  $('myResults').querySelectorAll('.rItem').forEach(r => r.onclick = e => {
+    if (e.target.closest('.add')) addMy(+e.target.closest('.add').dataset.id); else openSpot(+r.dataset.id);
+  });
+}
+$('hpLink').href = window.HERITAGE_URL || 'https://jejuheritage.kr/2026_tour_1';
+$('mySearch').oninput = drawMyResults;
+$('kwChips').innerHTML = KEYWORDS.map(k => `<button class="chip" data-k="${k}">#${k}</button>`).join('');
+$('kwChips').querySelectorAll('.chip').forEach(b => b.onclick = () => {
+  const v = $('mySearch').value.trim() === b.dataset.k ? '' : b.dataset.k;
+  $('mySearch').value = v; drawMyResults();
+});
+
 /* ① 테마 */
 function drawThemes(){
-  $('themes').innerHTML = Object.entries(THEMES).map(([k, t]) =>
+  $('themes').innerHTML = Object.entries(THEMES).filter(([, t]) => !t.my).map(([k, t]) =>
     `<button class="theme" data-k="${k}" style="--tc:${t.color}"><span class="ti">${t.icon}</span><span><b>${t.name}</b><small>${t.desc}</small></span></button>`).join('');
   $('themes').querySelectorAll('.theme').forEach(b => b.onclick = () => {
     Sound.unlock(); theme = b.dataset.k; course = recommend(theme); prog = []; last = { stamps:[], crashes:0 };
@@ -103,8 +199,27 @@ function drawThemes(){
 
 /* ② 추천 코스 */
 function drawCourse(){
-  const t = THEMES[theme];
+  const t = THEMES[theme], my = isMy();
   $('thBadge').innerHTML = `<span style="color:${t.color}">${t.icon} ${t.name}</span>`;
+  $('p2Title').textContent = my ? '' : '추천 코스';
+  $('p2Sub').innerHTML = my ? `헤리티지 100곳에서 <b>${COURSE_SIZE}곳</b>을 골라 담아요 · 아래 <b>규칙</b>을 꼭 지켜요`
+                            : '마음에 안 들면 <b>바꾸기</b> → 지도에서 다른 곳을 눌러요';
+  $('myBox').hidden = !my; $('btnReroll').hidden = my;
+  if (my) $('myBox').after($('courseList')); else $('myBox').before($('courseList'));   // 직접 고르기: 검색이 위, 고른 곳은 아래
+  if (my){
+    $('courseList').innerHTML = `<div class="myHead">🧳 내가 고른 곳 <b>${course.length} / ${COURSE_SIZE}</b></div>` + Array.from({ length:COURSE_SIZE }, (_, i) => {
+      const s = SPOT[course[i]];
+      if (!s) return `<div class="cItem empty"><div class="cNum">${i + 1}</div><div class="cBody"><small>${i === course.length ? '👆 위에서 검색하거나 지도에서 점을 눌러 담아요' : '비어 있어요'}</small></div></div>`;
+      return `<div class="cItem"><div class="cNum">${i + 1}</div><div class="cBody">
+        <b>${esc(s.name)}</b><small><span class="cat">${CAT_NAME[s.cat]}</span>${esc(s.area)} · ${s.row}행 ${s.col}열</small></div>
+        <button class="mini" data-id="${s.id}">빼기</button></div>`;
+    }).join('');
+    $('courseList').querySelectorAll('button').forEach(b => b.onclick = () => removeMy(+b.dataset.id));
+    drawMyResults();
+    $('btnToCode').disabled = course.length < COURSE_SIZE;
+    updateGuide();
+    return;
+  }
   $('courseList').innerHTML = course.map((id, i) => {
     const s = SPOT[id];
     return `<div class="cItem${pickSlot === i ? ' picking' : ''}"><div class="cNum">${i + 1}</div><div class="cBody">
@@ -122,7 +237,13 @@ function drawCourse(){
 /* 장소 카드 */
 function openSpot(id){
   const s = SPOT[id], t = THEMES[s.theme], step = +document.body.dataset.step;
-  const canPick = step === 2 && pickSlot !== null && !s.island && !course.includes(id);
+  const my = step === 2 && isMy() && !course.includes(id);
+  const others = pickSlot === null ? course : course.filter((_, i) => i !== pickSlot);
+  const prob = (my || (step === 2 && pickSlot !== null && !course.includes(id))) ? pickProblem(s, others) : '';
+  const canPick = step === 2 && pickSlot !== null && !course.includes(id) && !prob;
+  const canAdd = my && !prob && course.length < COURSE_SIZE;
+  const why = (my || (step === 2 && pickSlot !== null)) && !course.includes(id)
+    ? (prob ? `<p class="why">⚠ 고를 수 없어요: ${prob}</p>` : my && !canAdd ? `<p class="why">벌써 ${COURSE_SIZE}곳을 골랐어요 · 바꾸려면 먼저 빼기를 눌러요</p>` : '') : '';
   $('spotCard').innerHTML = `
     <div><span class="cat" style="background:${t.color};color:#fff">${t.icon} ${t.name}</span><span class="cat">${CAT_NAME[s.cat]}</span>${s.island ? '<span class="cat">⛴ 섬 (오토카로 못 가요)</span>' : ''}</div>
     <h3>${esc(s.name)}</h3>
@@ -130,10 +251,12 @@ function openSpot(id){
     <p class="miss">🔎 탐험 미션: ${esc(s.mission)}</p>
     <p>📍 ${esc(s.area)} · 지도 ${s.row}행 ${s.col}열</p>
     ${step >= 3 && course.includes(id) ? `<p>🔊 도착하면: <b>"여기는 ${esc(s.key)}입니다"</b></p>` : ''}
-    <div class="btns">${canPick ? `<button class="primary" id="spPick">${pickSlot + 1}번을 여기로 바꾸기</button>` : ''}<button class="ghost" id="spClose">닫기</button></div>
-    <div class="src">출처: 2026 제주 국가유산 방문의 해 (jejuheritage.kr)</div>`;
+    ${why}
+    <div class="btns">${canPick ? `<button class="primary" id="spPick">${pickSlot + 1}번을 여기로 바꾸기</button>` : ''}${canAdd ? `<button class="primary" id="spAdd">＋ 내 코스에 담기</button>` : ''}<button class="ghost" id="spClose">닫기</button></div>
+    <div class="src">출처: 2026 제주 국가유산 방문의 해 · <a href="${window.HERITAGE_URL || 'https://jejuheritage.kr/2026_tour_1'}" target="_blank" rel="noopener">헤리티지 홈페이지에서 더 알아보기 ↗</a></div>`;
   $('spotPop').classList.add('show');
   $('spClose').onclick = () => $('spotPop').classList.remove('show');
+  if (canAdd) $('spAdd').onclick = () => { $('spotPop').classList.remove('show'); addMy(id); };
   if (canPick) $('spPick').onclick = () => {
     course[pickSlot] = id; course = bestOrder(course.map(i => SPOT[i])).list.map(s => s.id);
     pickSlot = null; $('spotPop').classList.remove('show'); drawCourse(); drawDots(); save();
@@ -357,8 +480,8 @@ function updateGuide(){
   if ($('intro').classList.contains('show')){ $('introGo').classList.add('guide'); return; }
   const step = +document.body.dataset.step;
   let el = null;
-  if (step === 1) el = $('themes');
-  if (step === 2) el = $('courseName').value.trim() ? $('btnToCode') : $('courseName');
+  if (step === 1) el = $('themeBox').hidden ? $('modes') : $('themes');
+  if (step === 2) el = isMy() && course.length < COURSE_SIZE ? $('mySearch') : $('courseName').value.trim() ? $('btnToCode') : $('courseName');
   if (step === 3){
     if (!prog.length) el = document.querySelector('#palette .blk');
     else if (last.stamps.length >= course.length) el = $('btnDone');
@@ -620,7 +743,7 @@ function setupStart(saved){
 /* ---------- 단계 탭: 누르면 이전 단계로 돌아가기 ---------- */
 function canGo(step){
   if (step === 1) return true;
-  if (step === 2) return !!theme && course.length > 0;
+  if (step === 2) return !!theme && (course.length > 0 || isMy());
   if (step === 3) return course.length === COURSE_SIZE;
   if (step === 4) return last.stamps.length > 0;
 }

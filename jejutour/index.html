@@ -4,11 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>제주 헤리티지 자율주행 택시</title>
-<script src="config.js?v=20261201b"></script>
-<script src="heritage.js?v=20261201b"></script>
+<script src="config.js?v=20261204d"></script>
+<script src="heritage.js?v=20261204d"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<link rel="stylesheet" href="common.css?v=20261201b">
-<link rel="stylesheet" href="planner.css?v=20261201b">
+<link rel="stylesheet" href="common.css?v=20261204d">
+<link rel="stylesheet" href="planner.css?v=20261204d">
 </head>
 <body data-step="0" class="resizable">
 <div id="app">
@@ -16,16 +16,42 @@
   <section class="panel" id="left">
     <h2><span id="leftTitle">여행 플래너</span><button id="who" class="chipBtn" hidden></button><button id="btnInit" class="initBtn" title="테마·코스·코드를 지우고 처음부터">↺ 초기화</button></h2>
     <div class="sizeCtl">코딩 칸 크기 <button id="zOut" title="작게">−</button><span class="lvl" id="zLvl">보통</span><button id="zIn" title="크게">＋</button></div>
-    <div class="steps"><span data-s="1"><i>1</i>테마</span><span data-s="2"><i>2</i>코스</span><span data-s="3"><i>3</i>코딩</span><span data-s="4"><i>4</i>완성</span></div>
+    <div class="steps"><span data-s="1"><i>1</i>고르기</span><span data-s="2"><i>2</i>코스</span><span data-s="3"><i>3</i>코딩</span><span data-s="4"><i>4</i>완성</span></div>
 
     <div class="pane" id="p1">
-      <p class="lead">어떤 여행을 하고 싶나요?<br><small>테마를 고르면 헤리티지 <b>3곳</b>을 추천해 줘요</small></p>
-      <div id="themes"></div>
+      <div id="modeBox">
+        <p class="lead">여행지를 어떻게 고를까요?<br><small>두 가지 방법 중 하나를 골라요</small></p>
+        <div id="modes">
+          <button class="theme" data-m="ai" style="--tc:#0f766e"><span class="ti">🎲</span><span><b>AI가 골라줘!</b><small>테마만 고르면 AI가 헤리티지 3곳을 추천해 줘요</small></span></button>
+          <button class="theme" data-m="my" style="--tc:#db2777"><span class="ti">🔍</span><span><b>내가 찾아볼래!</b><small>헤리티지 100곳에서 직접 검색해서 3곳을 골라요</small></span></button>
+        </div>
+      </div>
+      <div id="themeBox" hidden>
+        <button class="backLink" id="btnModeBack">← 고르는 방법 다시 고르기</button>
+        <p class="lead">어떤 여행을 하고 싶나요?<br><small>테마를 고르면 헤리티지 <b>3곳</b>을 추천해 줘요</small></p>
+        <div id="themes"></div>
+      </div>
     </div>
 
     <div class="pane" id="p2">
-      <p class="lead"><span id="thBadge"></span> 추천 코스<br><small>마음에 안 들면 <b>바꾸기</b> → 지도에서 다른 곳을 눌러요</small></p>
+      <p class="lead"><span id="thBadge"></span> <span id="p2Title">추천 코스</span><br><small id="p2Sub">마음에 안 들면 <b>바꾸기</b> → 지도에서 다른 곳을 눌러요</small></p>
       <div id="courseList"></div>
+      <div id="myBox" hidden>
+        <div class="rules">
+          <div class="rt">📏 꼭 지켜요 <small>못 고르는 곳은 이유가 나와요</small></div>
+          <div class="rGrid">
+            <span><b>①</b> 한 칸에 <b>한 곳만</b></span>
+            <span><b>②</b> <b>섬</b>은 못 가요 ⛴</span>
+            <span><b>③</b> <b>공항 칸</b>은 빼요 ✈️</span>
+          </div>
+          <div class="rTip"><span class="zoneEx"></span> 지도의 <b>빨간 칸</b> = 이미 고른 곳이 있는 칸이라 더 못 골라요</div>
+        </div>
+        <div class="searchRow"><input id="mySearch" type="search" maxlength="20" placeholder="🔍 검색어를 적어요 (예: 해녀)" autocomplete="off"></div>
+        <div id="kwChips"></div>
+        <a class="hpLink" id="hpLink" target="_blank" rel="noopener">🌐 헤리티지 홈페이지에서 사진·설명 둘러보기 ↗</a>
+        <div id="myCount"></div>
+        <div id="myResults"></div>
+      </div>
       <button class="ghost" id="btnReroll">다른 코스 추천받기</button>
       <label class="field">코스 이름<input id="courseName" maxlength="20" placeholder="예) 시간 여행 역사 코스"></label>
       <button class="primary" id="btnToCode">코딩하러 가기 →</button>
@@ -94,7 +120,7 @@
 <div id="toast"></div>
 <canvas id="confetti"></canvas>
 
-<script src="common.js?v=20261201b"></script>
-<script src="planner.js?v=20261201b"></script>
+<script src="common.js?v=20261204d"></script>
+<script src="planner.js?v=20261204d"></script>
 </body>
 </html>

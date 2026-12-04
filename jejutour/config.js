@@ -81,7 +81,9 @@ var THEMES = {
   S: { name: '바다와 해녀', icon: '🌊', color: '#2563c9', desc: '해녀·해안·포구, 바다와 함께 산 제주' },
   M: { name: '신화와 전설', icon: '🐉', color: '#7c4dcc', desc: '설문대할망·삼성혈, 신들의 섬 제주' },
   A: { name: '예술과 힐링', icon: '🎨', color: '#0f8a68', desc: '미술관·숲길·꽃마을에서 쉬어 가기' },
+  MY: { name: '나만의 코스', icon: '✨', color: '#db2777', desc: '헤리티지 100곳에서 내가 직접 고른 코스', my: true },   // '내가 찾아볼래!'로 고른 학생 (테마 목록에는 안 보임)
 };
+var HERITAGE_URL = 'https://jejuheritage.kr/2026_tour_1';   // '헤리티지 홈페이지에서 둘러보기' 링크
 var COURSE_SIZE = 3;        // 미션 장소 수 (1일차 코스)
 
 // ⑧ 점수
